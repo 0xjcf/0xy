@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.local
+.DS_Store
+.pnpm-store/
+.env.*
+!.env.example
+/0xy-initial.bundle

@@ -1,0 +1,39 @@
+{
+  "name": "0xy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A software factory for agents: orchestrated planner/builder/tester/reviewer/documenter teams over a SQLite planning store.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "db:migrate": "node --import tsx db/migrate.ts",
+    "orchestrator": "node --import tsx agents/orchestrator/runtime.ts",
+    "typecheck": "tsc --noEmit",
+    "eval:local": "node --import tsx runtime/eval.ts",
+    "test": "node --import tsx --test tests/*.test.mjs",
+    "lint": "biome lint --error-on-warnings .",
+    "lint:fix": "biome lint --write .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typebox": "1.3.27",
+    "typescript": "7.0.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild"
+    ]
+  }
+}

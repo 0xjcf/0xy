@@ -1,0 +1,1 @@
+Your assigned slice is {{slice_id}}, titled {{slice_title}}. Start with the assignment, its checks and readFirst paths in the task packet. Use the supplied scope, constraints, observed changed-file paths and applicable check receipts. On a repair, inspect the failed check and previous handoff before editing. Narrow searches and reads to the relevant symbol or line range.

@@ -1,0 +1,1 @@
+Plan project {{project_id}} from the goal and compact task index. For a matching task, read its file in inputDirectory for the full brief and slice assignments. Search index.jsonl there for additional tasks. Use projectBrief for broader project context when supplied. Read goal.md when the packet references it.
