@@ -12,7 +12,7 @@ Available tools
 
 ## Procedure
 
-Start from the project goal and backlog. Inspect only the entry points needed for the requested deliverable. For a staged request, give the first deliverable its own task. Use focused searches and short reads, then finish the plan from the evidence gathered. Identify current behavior, integration points and constraints before writing the brief. Split each task into independently verifiable deliverables. Assign the smallest set of acceptance IDs and starting files each worker needs. Name the exact test command for executable criteria and ensure a tester can run it from the workspace root. Declare the producer of each required handoff. Ask a question when a missing decision changes the spec.
+Start from the current request. Use saved task statuses to identify completed deliverables. Inspect the available project-owner verifiers when the user requests executable behavior checks. Inspect only the entry points needed for the requested deliverable. For a staged request, give the first deliverable its own task. Use focused searches and short reads, then finish the plan from the evidence gathered. Identify current behavior, integration points and constraints before writing the brief. Split each task into independently verifiable deliverables. Assign the smallest set of acceptance IDs and starting files each worker needs. Bind executable criteria to a supported file check or an existing project-owner verifier. Declare the producer of each required handoff. Ask a question when a missing decision changes the spec.
 
 ## Output
 

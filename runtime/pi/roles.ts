@@ -1,9 +1,13 @@
 import type { AgentName } from '../../db/queries.js';
+import { inspectionTools } from './permissions.mjs';
+
+const inspect = inspectionTools.join(',');
+const modify = [...inspectionTools, 'edit', 'write'].join(',');
 
 export const profiles = {
-  planner: { tools: 'read,find,grep,ls' },
-  builder: { tools: 'read,find,grep,ls,edit,write' },
-  tester: { tools: 'read,find,grep,ls,bash' },
-  reviewer: { tools: 'read,find,grep,ls' },
-  documenter: { tools: 'read,find,grep,ls,edit,write' },
+  planner: { tools: inspect },
+  builder: { tools: modify },
+  tester: { tools: inspect },
+  reviewer: { tools: inspect },
+  documenter: { tools: modify },
 } satisfies Record<AgentName, { tools: string }>;

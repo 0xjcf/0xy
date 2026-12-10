@@ -1,0 +1,43 @@
+{
+  "nodes": [
+    {"id":"goal","kind":"input","label":"Project goal"},
+    {"id":"plan","kind":"task","label":"Planner saves task brief, checks and dependent slices"},
+    {"id":"select","kind":"task","label":"Select a slice with ready upstream handoffs"},
+    {"id":"run","kind":"task","label":"Start a fresh run for the assigned role"},
+    {"id":"writer","kind":"task","label":"Produce the assigned artifact and write receipt"},
+    {"id":"test","kind":"task","label":"Tester runs assigned checks and records receipts"},
+    {"id":"review","kind":"task","label":"Reviewer compares the artifact and evidence with the brief"},
+    {"id":"role","kind":"decision","label":"Which role owns the slice?"},
+    {"id":"verdict","kind":"decision","label":"Validated handoff?"},
+    {"id":"repair","kind":"decision","label":"Within {{revision_limit}} writer repairs?"},
+    {"id":"reset","kind":"task","label":"Return defects to the writer and invalidate dependent handoffs"},
+    {"id":"save","kind":"task","label":"Save handoff and move slice to review"},
+    {"id":"pending","kind":"decision","label":"More slices to run?"},
+    {"id":"blocked","kind":"output","label":"Blocked task and recorded reason"},
+    {"id":"ready","kind":"output","label":"Task ready for review"},
+    {"id":"accept","kind":"output","label":"Await final acceptance by user"}
+  ],
+  "edges": [
+    {"from":"goal","to":"plan","label":""},
+    {"from":"plan","to":"select","label":"Task and slice assignments"},
+    {"from":"select","to":"run","label":"Eligible slice"},
+    {"from":"run","to":"role","label":""},
+    {"from":"role","to":"writer","label":"Builder or documenter"},
+    {"from":"role","to":"test","label":"Tester"},
+    {"from":"role","to":"review","label":"Reviewer"},
+    {"from":"role","to":"verdict","label":"Other assigned role"},
+    {"from":"writer","to":"verdict","label":"Artifact receipt"},
+    {"from":"test","to":"verdict","label":"Check evidence"},
+    {"from":"review","to":"verdict","label":"Review findings"},
+    {"from":"verdict","to":"save","label":"Ready"},
+    {"from":"verdict","to":"repair","label":"Tester or reviewer requests revision"},
+    {"from":"verdict","to":"blocked","label":"Blocked or failed run"},
+    {"from":"repair","to":"reset","label":"Yes"},
+    {"from":"repair","to":"blocked","label":"Limit exceeded"},
+    {"from":"reset","to":"select","label":"Writer feedback"},
+    {"from":"save","to":"pending","label":""},
+    {"from":"pending","to":"select","label":"Yes"},
+    {"from":"pending","to":"ready","label":"No"},
+    {"from":"ready","to":"accept","label":"Human handoff"}
+  ]
+}

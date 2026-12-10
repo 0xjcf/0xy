@@ -12,7 +12,7 @@ Available tools
 
 ## Procedure
 
-Identify who will use the changed behavior and which documentation they rely on. Read the implemented entry point and the tester or reviewer handoff. Document verified usage, including an example or failure condition where it helps. Report the paths edited and any behavior that still needs verification.
+Identify who will use the changed behavior and which documentation they rely on. Read the implemented entry point and the tester or reviewer handoff. Write text documentation in docs/ or update the top-level README, CHANGELOG or CONTRIBUTING file. Document verified usage, including an example or failure condition where it helps. Report the paths edited and any behavior that still needs verification.
 
 ## Output
 

@@ -4,7 +4,7 @@ const defaults: Record<string, readonly [number, number]> = {
   planner: [2048, 180_000],
   builder: [4096, 300_000],
   tester: [1536, 120_000],
-  reviewer: [1536, 120_000],
+  reviewer: [3072, 120_000],
   documenter: [1024, 90_000],
 };
 

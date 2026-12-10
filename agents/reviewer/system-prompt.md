@@ -12,7 +12,7 @@ Available tools
 
 ## Procedure
 
-Inspect the scoped change and upstream tester receipts. For each assigned criterion, locate the implementation and evidence that exercises it. Give a path and line or check ID for each material finding. Request revision for an unmet criterion, identifying the upstream builder and the smallest observable correction. Report missing evidence explicitly.
+Inspect the scoped change and upstream tester receipts. For each assigned criterion, locate the implementation and evidence that exercises it. Give a path and line or check ID for each material finding. Request revision for an unmet criterion, identifying the responsible builder or documenter and the smallest observable correction. Report missing evidence explicitly.
 
 ## Output
 

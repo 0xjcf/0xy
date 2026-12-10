@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { openDb, migrate } from '../../db/index.js';
 import { routeTask as routePiTask } from '../../runtime/pi/route.js';
-import { inspectTrace } from '../../runtime/pi/inspect.js';
+import { inspectTrace, inspectTurns } from '../../runtime/pi/inspect.js';
 import { span } from '../../runtime/tracing.js';
 import { loadConfig, resolveModel } from '../../runtime/config.js';
 import { createOrchestratorTools } from './tools.js';
@@ -58,6 +58,10 @@ async function main() {
       }
       case 'trace': {
         const id = rest[0];
+        if (id && rest[1] === '--turns') {
+          console.log(JSON.stringify(inspectTurns(db, id, rest[2]), null, 2));
+          break;
+        }
         if (id && rest[1]) {
           console.log(JSON.stringify(inspectTrace(db, rest[1], id), null, 2));
           break;

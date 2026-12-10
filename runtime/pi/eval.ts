@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { planProject } from './plan.js';
 import { harnessHash } from './metadata.js';
 import { loadSliceInputs } from './inputs.js';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { migrate, openDb } from '../../db/index.js';
@@ -22,8 +22,10 @@ async function labelCase() {
     const task = createTask(db, { projectId: project.id, title: 'Publish the label', description: 'label.txt contains exactly published followed by a newline.' });
     const build = createSlice(db, { taskId: task.id, agent: 'builder', title: 'Update the label',
       description: 'Edit label.txt to meet the acceptance criterion. Give the tester its relative path.' });
-    createSlice(db, { taskId: task.id, agent: 'tester', title: 'Verify the label', dependsOn: [build.id],
-      description: 'Use bash to check the file bytes. Return ready only after observing the correct contents.' });
+    const test = createSlice(db, { taskId: task.id, agent: 'tester', title: 'Verify the label', dependsOn: [build.id],
+      description: 'Verify the label bytes with the assigned published-label check.' });
+    db.prepare('INSERT INTO task_checks VALUES (?,?,?,?)').run(task.id, 'published-label', task.description, JSON.stringify(['file-equals','label.txt','published\n']));
+    for (const slice of [build, test]) db.prepare('INSERT INTO slice_inputs VALUES (?,?,?)').run(slice.id, '["published-label"]', '[]');
     const result = await routeTask(db, task.id);
     if (readFileSync(join(workspace, 'label.txt'), 'utf8') !== 'published\n' || result.taskStatus !== 'review') {
       throw new Error('Pi eval failed the independent label or task status check');
@@ -42,10 +44,11 @@ assert.equal(duplicateRow(['A', 'B', 'A']), 3);
 assert.equal(duplicateRow(['A', 'A']), 2);
 assert.equal(duplicateRow(['B', 'A']), null);
 `;
+const verifier = assertions.replace("'./import.mjs'", "'../../import.mjs'");
 const checkId = 'duplicate-sku-row';
 const goal = 'Fix duplicateRow in import.mjs. It returns the one-based index of the first repeated SKU, or null when all are unique. ' +
   'Create one task with a builder slice and a dependent tester slice. Assign both the check duplicate-sku-row. ' +
-  'Use the existing acceptance command node verify.mjs. The verifier is supplied by the test owner. Only edit import.mjs.';
+  'Use the existing acceptance verifier node .pi/checks/verify.mjs. The verifier is supplied by the test owner. Only edit import.mjs.';
 
 async function duplicateCase() {
   const workspace = mkdtempSync(join(tmpdir(), '0xy-csv-eval-'));
@@ -53,14 +56,15 @@ async function duplicateCase() {
   try {
     migrate(db);
     writeFileSync(join(workspace, 'import.mjs'), brokenImporter);
-    writeFileSync(join(workspace, 'verify.mjs'), assertions);
+    mkdirSync(join(workspace,'.pi/checks'), {recursive:true});
+    writeFileSync(join(workspace, '.pi/checks/verify.mjs'), verifier);
     const plan = await planProject({goal}, {sessionId: 'eval', toolCallId: randomUUID(), cwd: workspace}, db);
     const task = plan.tasks[0];
     const [build, test] = task?.slices ?? [];
     if (plan.tasks.length !== 1 || task?.slices.length !== 2 || build?.role !== 'builder' || test?.role !== 'tester' ||
         !test.dependsOn.includes(build.sliceId) || !build.checkIds.includes(checkId)) throw new Error('Planner did not assign the requested slice chain');
     const checks = loadSliceInputs(db, task.taskId, test.sliceId)?.checks ?? [];
-    if (checks.length !== 1 || checks[0]?.id !== checkId || JSON.stringify(checks[0].argv) !== '["node","verify.mjs"]') {
+    if (checks.length !== 1 || checks[0]?.id !== checkId || JSON.stringify(checks[0].argv) !== '["node",".pi/checks/verify.mjs"]') {
       throw new Error('Planner did not bind the tester to the supplied acceptance fixture');
     }
     await routeTask(db, task.taskId, build.sliceId);
@@ -74,7 +78,7 @@ async function duplicateCase() {
     if (!verifiedFailure) throw new Error('Expected a failed assigned check in the tester repair handoff');
     const grade = spawnSync(process.execPath, ['--input-type=module', '-e', assertions], {cwd: workspace, timeout: 5000, encoding: 'utf8'});
     if (result.taskStatus !== 'review' || result.revisions < 1 || grade.status !== 0 ||
-        readFileSync(join(workspace, 'verify.mjs'), 'utf8') !== assertions) {
+        readFileSync(join(workspace, '.pi/checks/verify.mjs'), 'utf8') !== verifier) {
       throw new Error(`Repair failed independent grading: ${grade.stderr?.slice(-800) ?? result.taskStatus}`);
     }
     return result;

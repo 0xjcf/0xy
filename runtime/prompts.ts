@@ -15,7 +15,7 @@ export function renderPrompt(source: string, values: PromptValues): string {
   });
 }
 
-export function renderPart(part: 'brief-spec' | 'plan-output' | 'project-context' | 'slice-context' | 'slice-output' | 'task-brief', values: PromptValues) {
+export function renderPart(part: 'workflow-specialist-output' | 'workflow-review-output' | 'workflow-lifecycle' | 'workflow-repair-acceptance' | 'workflow-review' | 'workflow-diagram' | 'brief-spec' | 'plan-final' | 'plan-output' | 'project-context' | 'slice-context' | 'slice-output' | 'task-brief', values: PromptValues) {
   return renderPrompt(readFileSync(join(ROOT, 'agents', 'templates', `${part}.md`), 'utf8').trim(), values);
 }
 
